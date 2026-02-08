@@ -13,7 +13,7 @@ def main():
     args = parser.parse_args()
 
     # Create a socket object
-    server_socket = ServerSocket(args.port, 'lookups.json', args.backlog)
+    server_socket = ServerSocket(args.port, args.path, args.backlog)
     print('Server is listening')
 
     last_update = time()
