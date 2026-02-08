@@ -13,7 +13,8 @@ def main():
     args = parser.parse_args()
 
     # Create a socket object
-    server_socket = ServerSocket(args.port, args.path, args.backlog)
+    # The timeout is the same as the passed in time arg cuz its clever lol
+    server_socket = ServerSocket(args.port, args.path, args.backlog, args.time)
     print('Server is listening')
 
     last_update = time()
@@ -22,7 +23,8 @@ def main():
         server_socket.wait_to_redirect()
 
         if time() - last_update >= args.time:
-            server_socket.update_lookups()
+            if server_socket.update_lookups():
+                print('Successfully updated json')
             last_update = time()
 
 

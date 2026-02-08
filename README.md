@@ -17,4 +17,3 @@ By default, the program refreshes its knowledge of the json file every 10 minute
 Plans for the future
 ----
 - Let you add/modify/delete entries from the json file while the program is running
-- EEEEEEAugh idk!
