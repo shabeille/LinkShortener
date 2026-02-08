@@ -1,6 +1,7 @@
 A very basic (albeit terrible) server which decodes HTTP requests and redirects them according to a json file.
 
-To run, `python main.py [port]`. Remember that ports lower than 1024 require elevated privileges to run.  
+To run, `python main.py [port]`. Remember that ports lower than 1024 require elevated privileges to run.
+
 You also need a `lookups.json` in the same folder, which should look something like this:  
 ```json
 {
