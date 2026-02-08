@@ -16,5 +16,5 @@ By default, the program refreshes its knowledge of the json file every 10 minute
 
 Plans for the future
 ----
-- Add ability to pass in a custom json file path
 - Let you add/modify/delete entries from the json file while the program is running
+- EEEEEEAugh idk!
