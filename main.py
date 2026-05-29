@@ -13,7 +13,6 @@ def main():
     args = parser.parse_args()
 
     # Create a socket object
-    # The timeout is the same as the passed in time arg cuz its clever lol
     server_socket = ServerSocket(args.port, args.path, args.backlog, args.time)
     print('Server is listening')
 

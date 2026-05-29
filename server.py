@@ -4,11 +4,12 @@ from json import JSONDecoder, JSONDecodeError
 from pathlib import Path
 from string import Template
 
-REDIRECT_TEMPLATE = Template('''
-HTTP/1.1 308 Permanent Redirect
-Location: $url
-
-''')
+REDIRECT_TEMPLATE = Template(
+    "HTTP/1.1 308 Permanent Redirect\r\n"
+    "Location: $url\r\n"
+    "Content-Length: 0\r\n"
+    "\r\n"
+)
 
 class ServerSocket:
     def __init__(self, port, redirect_lookups_path: str|Path, backlog: int, timeout: float):
@@ -38,19 +39,29 @@ class ServerSocket:
             self.connection.close()
 
     def wait_to_redirect(self):
+        request_sent: bool = False
+
         try:
             self.connection, addr = self.socket.accept()
 
             print('Got connection from', addr)
-            msg = self.connection.recv(4096).decode('ASCII').split(' ')
-
-            method_type, path = msg[:2] # yes, this extremely raw way of handling http is quite iffy
-            # however given how this http server only has to handle only GET requests, this is completely fine (i think)
-            # (it's probably not fine :3)
+            request = self.connection.recv(4096).decode('utf-8', errors='ignore')
+            request_line = request.splitlines()[0]
+            method_type, path, _ = request_line.split()
 
             if method_type == 'GET':
-                redirect_url = self.__lookups[path]
-                self.connection.send(REDIRECT_TEMPLATE.substitute(url=redirect_url).encode('ASCII'))
+                redirect_url = self.__lookups.get(path)
+
+                if redirect_url:
+                    self.connection.send(
+                        REDIRECT_TEMPLATE.substitute(url=redirect_url).encode()
+                    )
+                else:
+                    self.connection.send(
+                        b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\n\r\n"
+                    )
+
+                request_sent = True
 
         except socket.timeout:
             pass
@@ -60,9 +71,18 @@ class ServerSocket:
             print(f'Unexpected HTTP request: {e}')
         except Exception as e:
             print(f'Unknown error: {e}')
-        finally:
-            if self.connection:
-                self.connection.close()
+
+
+        if self.connection:
+            if not request_sent:
+                try:
+                    self.connection.send(
+                        b"HTTP/1.1 500 Internal Server Error\r\nContent-Length: 0\r\n\r\n"
+                    )
+                except Exception as e:
+                    print(f'Unable to send server error: {e}')
+
+            self.connection.close()
 
     def update_lookups(self, new_path: None|str|Path = None) -> bool:
         """
